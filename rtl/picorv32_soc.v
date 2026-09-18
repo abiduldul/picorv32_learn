@@ -5,7 +5,12 @@ module picorv32_soc (
     input  wire rst_n,
     output wire trap,
     // input  [15:0]                   sw,
-    output                   LED
+    output                   LED,
+
+    /* UART: connected directly to the filter's hardware datapath, not AXI.
+     * See filter_core.v -- AXI only carries coefficient configuration. */
+    input  wire uart_rx_pin,
+    output wire uart_tx_pin
 );
     
     // always @(posedge clk) begin
@@ -202,8 +207,111 @@ module picorv32_soc (
 
        /* read */
        .s_ARVALID(s3_ARVALID), .s_ARPROT(3'b0), .s_ARADDR(s3_ARADDR), .s_ARREADY(s3_ARREADY),
-       .s_RREADY(s3_RREADY), .s_RVALID(s3_RVALID), .s_RRESP(s3_RRESP), .s_RDATA(s3_RDATA)
+       .s_RREADY(s3_RREADY), .s_RVALID(s3_RVALID), .s_RRESP(s3_RRESP), .s_RDATA(s3_RDATA),
+
+       /* direct hardware path, driven by the UART glue below -- not AXI */
+       .ext_valid(filt_sample_valid), .ext_x_in(filt_sample_in), .ext_y_out(filt_sample_out)
    );
+
+   /* ------------------------------------------------------------------
+    * UART <-> filter glue.
+    *
+    * Mirrors adjipangestu7's original filter_top.v exactly: UART RX
+    * assembles two bytes (LSB first, then MSB) into one 16-bit sample and
+    * pulses sample_valid; UART TX sends the 16-bit filtered result back out
+    * as two bytes.  None of this touches the CPU or the AXI bus -- it is
+    * plain hardware, continuous, independent of software once the
+    * coefficients have been loaded once at boot.
+    * ------------------------------------------------------------------ */
+    wire uart_reset = ~rst_n;   // rx.v/tx.v/baud_rate_gen.v use active-HIGH reset
+
+    wire baud_tick;
+    baud_rate_generator #(
+        .M(54), .N(6)          // 100 MHz / 54 / 16 = ~115,741 baud (target 115200, 0.47% error)
+    ) baud_gen (
+        .clk_100MHz(clk), .reset(uart_reset), .tick(baud_tick)
+    );
+
+    /* RX: byte receiver */
+    wire [7:0] rx_data;
+    wire       rx_done;
+    
+    uart_receiver uart_rx_inst (
+        .clk_100MHz(clk), .reset(uart_reset), .rx(uart_rx_pin),
+        .sample_tick(baud_tick), .data_ready(rx_done), .data_out(rx_data)
+    );
+
+    /* RX: assemble two bytes into one 16-bit sample */
+    reg  [15:0] filt_sample_in_reg;
+    reg         byte_sel;
+    reg         filt_sample_valid_reg;
+
+    always @(posedge clk or posedge uart_reset) begin
+        if (uart_reset) begin
+            byte_sel               <= 1'b0;
+            filt_sample_valid_reg  <= 1'b0;
+        end else begin
+            filt_sample_valid_reg <= 1'b0;
+            if (rx_done) begin
+                if (!byte_sel) begin
+                    filt_sample_in_reg[7:0] <= rx_data;    // LSB first
+                    byte_sel <= 1'b1;
+                end else begin
+                    filt_sample_in_reg[15:8] <= rx_data;   // MSB second
+                    byte_sel <= 1'b0;
+                    filt_sample_valid_reg <= 1'b1;
+                end
+            end
+        end
+    end
+
+    wire signed [15:0] filt_sample_in    = filt_sample_in_reg;
+    wire                filt_sample_valid = filt_sample_valid_reg;
+    wire signed [15:0] filt_sample_out;   // ext_y_out from the filter, combinational
+
+    /* TX: split the filtered 16-bit result into two bytes and send them */
+    wire tx_done_tick;
+    reg  [1:0]  tx_state;
+    reg  [7:0]  tx_data_reg;
+    reg         tx_start_reg;
+    reg  [15:0] tx_sample_buf;
+    reg         tx_busy;
+
+    uart_transmitter uart_tx_inst (
+        .clk_100MHz(clk), .reset(uart_reset), .tx_start(tx_start_reg),
+        .sample_tick(baud_tick), .data_in(tx_data_reg),
+        .tx_done(tx_done_tick), .tx(uart_tx_pin)
+    );
+
+    always @(posedge clk or posedge uart_reset) begin
+        if (uart_reset) begin
+            tx_state     <= 2'd0;
+            tx_data_reg  <= 8'd0;
+            tx_start_reg <= 1'b0;
+            tx_busy      <= 1'b0;
+        end else begin
+            tx_start_reg <= 1'b0;
+            case (tx_state)
+                2'd0: if (filt_sample_valid && !tx_busy) begin
+                    tx_sample_buf <= filt_sample_out;
+                    tx_data_reg   <= filt_sample_out[7:0];
+                    tx_start_reg  <= 1'b1;
+                    tx_busy       <= 1'b1;
+                    tx_state      <= 2'd1;
+                end
+                2'd1: if (tx_done_tick) begin
+                    tx_data_reg  <= tx_sample_buf[15:8];
+                    tx_start_reg <= 1'b1;
+                    tx_state     <= 2'd2;
+                end
+                2'd2: if (tx_done_tick) begin
+                    tx_busy  <= 1'b0;
+                    tx_state <= 2'd0;
+                end
+                default: tx_state <= 2'd0;
+            endcase
+        end
+    end
 
     axi4_lite_interconnect_m1s4 #(
         .LOW_ADDR0(32'h0000_0000), .HIGH_ADDR0(32'h0000_FFFF),

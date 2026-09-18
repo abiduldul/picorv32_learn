@@ -4,11 +4,10 @@
 //
 // Wraps filter_core in the same axi4_lite_slave shell that gpio uses.
 //
-// The single important trick: axi4_lite_slave asserts s_WREADY for exactly one
-// clock (the WDATA state is one cycle long), so `write_req_reg` is a clean
-// one-cycle pulse.  Decoded against the DATA_IN offset, that pulse becomes the
-// biquad's `valid` strobe.  There is no sample-rate counter anywhere in this
-// design -- the CPU write IS the sample clock.
+// AXI carries coefficient configuration only. The sample data path
+// (ext_valid / ext_x_in / ext_y_out) is a direct pass-through to filter_core,
+// driven by UART glue logic at the SoC top level -- not by the CPU or AXI.
+// See filter_core.v for the reasoning.
 //
 // One deviation from gpio: read data is driven combinationally from the
 // *registered* read address, so RDATA is correct during the cycle RVALID is
@@ -48,7 +47,13 @@ module axi4_lite_filter_wrapper #(
     input  wire                             s_RREADY,
     output wire                             s_RVALID,
     output wire [1:0]                       s_RRESP,
-    output wire [DATA_WIDTH-1:0]            s_RDATA
+    output wire [DATA_WIDTH-1:0]            s_RDATA,
+
+    /* pass-through: the real sample data path, driven by UART glue at the
+     * SoC top level, bypassing AXI entirely -- see filter_core.v header */
+    input  wire                             ext_valid,
+    input  wire signed [15:0]               ext_x_in,
+    output wire signed [15:0]               ext_y_out
 );
 
     localparam [1:0] OKAY = 2'b00;
@@ -108,7 +113,8 @@ module axi4_lite_filter_wrapper #(
         .iCLK(iCLK), .iRST(iRST),
         .w_REQ(write_req_reg), .r_REQ(read_req),
         .w_ADDR(write_addr_reg), .r_ADDR(read_addr_reg),
-        .w_DATA(write_data_reg), .r_DATA(read_data)
+        .w_DATA(write_data_reg), .r_DATA(read_data),
+        .ext_valid(ext_valid), .ext_x_in(ext_x_in), .ext_y_out(ext_y_out)
     );
 
 endmodule

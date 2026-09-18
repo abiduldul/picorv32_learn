@@ -27,11 +27,12 @@ PRESETS = [
     {"id": 3, "name": "HP_500",      "type": "high",     "fc": 500,         "order": 4},
     {"id": 4, "name": "HP_800",      "type": "high",     "fc": 800,         "order": 4},
     {"id": 5, "name": "HP_1000",     "type": "high",     "fc": 1000,        "order": 4},
-    {"id": 6, "name": "BP_500_1000", "type": "bandpass", "fc": [500, 1000], "order": 2},
-    {"id": 7, "name": "BS_500_1000", "type": "bandstop", "fc": [500, 1000], "order": 2},
+    {"id": 6, "name": "BP_400_1000", "type": "bandpass", "fc": [400, 1000], "order": 2},
+    {"id": 7, "name": "BS_1000_3000", "type": "bandpass", "fc": [1000, 3000], "order": 2},
+    {"id": 7, "name": "BS_400_1000", "type": "bandstop", "fc": [400, 1000], "order": 2},
 ]
 
-DEFAULT = 0          # preset loaded by the C program at boot
+DEFAULT = 7          # preset loaded by the C program at boot
 
 
 def q14(x):

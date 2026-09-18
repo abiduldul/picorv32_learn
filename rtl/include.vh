@@ -8,7 +8,8 @@
 `include "rtl/picorv32/picorv32_axi.v"
 `include "rtl/picorv32/picorv32_axi_adapter.v"
 
-`include "rtl/axi4_lite_interconnect_m1s3.v"
+// `include "rtl/axi4_lite_interconnect_m1s3.v"
+`include "rtl/axi4_lite_interconnect_m1s4.v"
 `include "rtl/axi4_lite_slave.v"
 
 // `include "rtl/picorv32_soc.v"
@@ -16,3 +17,11 @@
 `include "rtl/axi_ram.v"
 `include "rtl/gpio/gpio.v"
 `include "rtl/gpio/axi4_lite_gpio_wrapper.v"
+
+`include "rtl/filter/filter_biquad.v"           
+`include "rtl/filter/filter_core.v"             
+`include "rtl/filter/axi4_lite_filter_wrapper.v" 
+`include "rtl/filter/tx.v"
+`include "rtl/filter/rx.v"
+`include "rtl/filter/baudrate_gen.v"
+
