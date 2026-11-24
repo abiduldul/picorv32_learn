@@ -1,0 +1,31 @@
+
+program.elf:     file format elf32-littleriscv
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .text         00000850  00000000  00000000  00001000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .srodata      00000004  00000850  00000850  00001850  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .bss          00000200  10000000  00000854  00002000  2**2
+                  ALLOC
+  3 .sbss         00000000  00000850  00000850  00001854  2**0
+                  CONTENTS
+  4 .riscv.attributes 0000001c  00000000  00000000  00001854  2**0
+                  CONTENTS, READONLY
+  5 .comment      0000001a  00000000  00000000  00001870  2**0
+                  CONTENTS, READONLY
+  6 .debug_line   000005a9  00000000  00000000  0000188a  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+  7 .debug_line_str 00000125  00000000  00000000  00001e33  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+  8 .debug_info   0000044c  00000000  00000000  00001f58  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+  9 .debug_abbrev 00000207  00000000  00000000  000023a4  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 10 .debug_aranges 00000060  00000000  00000000  000025b0  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 11 .debug_str    000001ce  00000000  00000000  00002610  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 12 .debug_frame  0000012c  00000000  00000000  000027e0  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS

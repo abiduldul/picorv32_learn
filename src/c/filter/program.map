@@ -1,0 +1,162 @@
+
+Merging object attributes
+
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+ROM              0x00000000         0x00020000         xrw
+RAM              0x10000000         0x00001000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+
+.text           0x00000000      0x850
+ *(.init)
+ .init          0x00000000       0x8c boot.o
+                0x00000000                start
+ *(.fini)
+ *(.text)
+ .text          0x0000008c        0x0 boot.o
+ .text          0x0000008c       0xa0 ram_init.o
+                0x0000008c                ram_init
+ .text          0x0000012c      0x3f4 main.o
+                0x00000428                main
+ *(.text.*)
+ *(.rodata)
+ .rodata        0x00000520      0x330 main.o
+ *(.rodata.*)
+                0x00000850                        . = ALIGN (0x8)
+ *fill*         0x00000850        0x0 
+                0x00000850                        _etext = .
+                0x00000854                        _la_data = LOADADDR (.data)
+
+.srodata        0x00000850        0x4
+ .srodata       0x00000850        0x4 main.o
+
+.rela.dyn       0x00000854        0x0
+ .rela.init     0x00000854        0x0 boot.o
+ .rela.text     0x00000854        0x0 boot.o
+
+.data           0x10000000        0x0 load address 0x00000854
+                0x10000000                        _sdata = .
+ *(.data)
+ .data          0x10000000        0x0 boot.o
+ .data          0x10000000        0x0 ram_init.o
+ .data          0x10000000        0x0 main.o
+ *(.data.*)
+
+.sdata          0x10000000        0x0 load address 0x00000854
+ *(.sdata*)
+                0x10000800                        //__global_pointer$ = (. + 0x800)
+                0x10000000                        _edata = .
+
+.bss            0x10000000      0x200 load address 0x00000854
+                0x10000000                        _sbss = .
+ *(.bss)
+ .bss           0x10000000        0x0 boot.o
+ .bss           0x10000000        0x0 ram_init.o
+ .bss           0x10000000      0x200 main.o
+ *(.bss.*)
+ *(COMMON)
+                0x10000200                        . = ALIGN (0x8)
+                0x10000200                        _ebss = .
+
+.sbss           0x00000850        0x0
+                0x00000850                        _sbss_start = .
+ *(.sbss*)
+ *(.sbss.*)
+                0x00000850                        . = ALIGN (0x8)
+                0x00000850                        _sbss_end = .
+                0x00000850                        . = ALIGN (0x8)
+                0x00000850                        _end = .
+                0x00000080                        _stack_size = 0x80
+                0x10001000                        _stack_top = (ORIGIN (RAM) + LENGTH (RAM))
+                0x10000f80                        _stack_bottom = (_stack_top - _stack_size)
+                0x00000001                        ASSERT ((_end <= _stack_bottom), Error: Heap collides with stack)
+LOAD boot.o
+LOAD ram_init.o
+LOAD main.o
+LOAD /home/abid/Softwares/riscv-gnu-toolchain/lib/gcc/riscv32-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a
+START GROUP
+LOAD /home/abid/Softwares/riscv-gnu-toolchain/lib/gcc/riscv32-unknown-elf/15.2.0/../../../../riscv32-unknown-elf/lib/rv32i/ilp32/libc.a
+END GROUP
+LOAD /home/abid/Softwares/riscv-gnu-toolchain/lib/gcc/riscv32-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a
+START GROUP
+LOAD /home/abid/Softwares/riscv-gnu-toolchain/lib/gcc/riscv32-unknown-elf/15.2.0/rv32i/ilp32/libgcc.a
+LOAD /home/abid/Softwares/riscv-gnu-toolchain/lib/gcc/riscv32-unknown-elf/15.2.0/../../../../riscv32-unknown-elf/lib/rv32i/ilp32/libc.a
+LOAD /home/abid/Softwares/riscv-gnu-toolchain/lib/gcc/riscv32-unknown-elf/15.2.0/../../../../riscv32-unknown-elf/lib/rv32i/ilp32/libnosys.a
+END GROUP
+OUTPUT(program.elf elf32-littleriscv)
+
+.riscv.attributes
+                0x00000000       0x1c
+ .riscv.attributes
+                0x00000000       0x1a boot.o
+ .riscv.attributes
+                0x0000001a       0x1c ram_init.o
+ .riscv.attributes
+                0x00000036       0x1c main.o
+
+.comment        0x00000000       0x1a
+ .comment       0x00000000       0x1a ram_init.o
+                                 0x1b (size before relaxing)
+ .comment       0x0000001a        0x0 main.o
+                                 0x1b (size before relaxing)
+
+.note.GNU-stack
+                0x00000000        0x0
+ .note.GNU-stack
+                0x00000000        0x0 ram_init.o
+ .note.GNU-stack
+                0x00000000        0x0 main.o
+
+.debug_line     0x00000000      0x5a9
+ .debug_line    0x00000000      0x10a boot.o
+ .debug_line    0x0000010a       0xcc ram_init.o
+ .debug_line    0x000001d6      0x3d3 main.o
+
+.debug_line_str
+                0x00000000      0x125
+ .debug_line_str
+                0x00000000      0x125 boot.o
+                                 0x35 (size before relaxing)
+ .debug_line_str
+                0x00000125        0x0 ram_init.o
+                                0x12e (size before relaxing)
+ .debug_line_str
+                0x00000125        0x0 main.o
+                                0x14f (size before relaxing)
+
+.debug_info     0x00000000      0x44c
+ .debug_info    0x00000000       0x25 boot.o
+ .debug_info    0x00000025      0x10b ram_init.o
+ .debug_info    0x00000130      0x31c main.o
+
+.debug_abbrev   0x00000000      0x207
+ .debug_abbrev  0x00000000       0x14 boot.o
+ .debug_abbrev  0x00000014       0x8b ram_init.o
+ .debug_abbrev  0x0000009f      0x168 main.o
+
+.debug_aranges  0x00000000       0x60
+ .debug_aranges
+                0x00000000       0x20 boot.o
+ .debug_aranges
+                0x00000020       0x20 ram_init.o
+ .debug_aranges
+                0x00000040       0x20 main.o
+
+.debug_str      0x00000000      0x1ce
+ .debug_str     0x00000000      0x1ce boot.o
+                                 0x41 (size before relaxing)
+ .debug_str     0x000001ce        0x0 ram_init.o
+                                0x126 (size before relaxing)
+ .debug_str     0x000001ce        0x0 main.o
+                                0x1a5 (size before relaxing)
+
+.debug_frame    0x00000000      0x12c
+ .debug_frame   0x00000000       0x38 ram_init.o
+ .debug_frame   0x00000038       0xf4 main.o
