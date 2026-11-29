@@ -3,9 +3,9 @@
 module picorv32_soc (
     input  wire clk,
     input  wire rst_n,
-    output wire trap,
+    output wire trap
     // input  [15:0]                   sw,
-    output                   LED
+    // output                   LED
 );
     
     // always @(posedge clk) begin
@@ -97,7 +97,7 @@ module picorv32_soc (
         .STACKADDR(32'h00001000),
         .ENABLE_FAST_MUL(1'b0),
         .ENABLE_MUL(1'b0),
-        .ENABLE_DIV(1'b1),
+        .ENABLE_DIV(1'b0),
         .ENABLE_BITREV(1'b0),
         .ENABLE_GCD(1'b0),
         .ENABLE_FFT(1'b1)
@@ -139,18 +139,18 @@ module picorv32_soc (
    );
     
    /* slave 2: RAM_OUTPUT */
-   axi_ram ram_output (
-       // .clk          (clk_slow),
-       .clk          (clk),
-       .rst_n        (rst_n),
+//    axi_ram ram_output (
+//        // .clk          (clk_slow),
+//        .clk          (clk),
+//        .rst_n        (rst_n),
 
-       .axi_awvalid (s2_AWVALID), .axi_awready (s2_AWREADY), .axi_awaddr (s2_AWADDR),
-       .axi_wvalid (s2_WVALID), .axi_wready (s2_WREADY), .axi_wdata (s2_WDATA), .axi_wstrb (s2_WSTRB),
-       .axi_bvalid (s2_BVALID), .axi_bready (s2_BREADY),
+//        .axi_awvalid (s2_AWVALID), .axi_awready (s2_AWREADY), .axi_awaddr (s2_AWADDR),
+//        .axi_wvalid (s2_WVALID), .axi_wready (s2_WREADY), .axi_wdata (s2_WDATA), .axi_wstrb (s2_WSTRB),
+//        .axi_bvalid (s2_BVALID), .axi_bready (s2_BREADY),
 
-       .axi_arvalid (s2_ARVALID), .axi_arready (s2_ARREADY), .axi_araddr (s2_ARADDR),
-       .axi_rvalid (s2_RVALID), .axi_rready (s2_RREADY), .axi_rdata (s2_RDATA)
-   );
+//        .axi_arvalid (s2_ARVALID), .axi_arready (s2_ARREADY), .axi_araddr (s2_ARADDR),
+//        .axi_rvalid (s2_RVALID), .axi_rready (s2_RREADY), .axi_rdata (s2_RDATA)
+//    );
 
     //  /* slave 2: GPIO */
     //  axi4_lite_gpio_wrapper #(

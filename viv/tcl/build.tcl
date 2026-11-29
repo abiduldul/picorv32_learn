@@ -24,6 +24,8 @@ read_verilog $all_verilog_files
 read_xdc "$dir_origin/$dir_xdc/$filename_xdc"
 synth_design -top $top_level
 write_checkpoint -force $dir_out/post_synth.dcp
+report_utilization -file $path_report/utilization_syn.rpt
+report_power -file $path_report/power_syn.rpt
 report_timing_summary -file $path_report/timing_syn.rpt
 
 # run implementation
@@ -34,5 +36,9 @@ report_timing -file $path_report/timing_place.rpt
 phys_opt_design
 route_design
 write_checkpoint -force $dir_out/post_route.dcp
+report_utilization -file $path_report/utilization_summary
+report_power -file $path_report/power_summary
 report_timing_summary -file $path_report/timing_summary
-write_bitstream -force $path_bitstream/$filename_bitstream
+
+# Write bitstream ---
+# write_bitstream -force $path_bitstream/$filename_bitstream

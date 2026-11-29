@@ -1,11 +1,12 @@
 ## Clock signal
 set_property -dict { PACKAGE_PIN N18   IOSTANDARD LVCMOS33 } [get_ports {clk}]
+create_clock -add -name sys_clk -period 20.00 -waveform {0 5} [get_ports clk]
 
 ## Buttons
 set_property -dict { PACKAGE_PIN P16   IOSTANDARD LVCMOS33 } [get_ports {rst_n}]
 
 ## LEDs
-set_property -dict { PACKAGE_PIN U12   IOSTANDARD LVCMOS33 } [get_ports {LED}]
+# set_property -dict { PACKAGE_PIN U12   IOSTANDARD LVCMOS33 } [get_ports {LED}]
 set_property -dict { PACKAGE_PIN P15   IOSTANDARD LVCMOS33 } [get_ports {trap}]
 
 ## Configuration options, can be used for all designs

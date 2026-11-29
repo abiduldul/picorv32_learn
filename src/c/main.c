@@ -58,19 +58,19 @@ void fft_core(int32_t *real, int32_t *imag, int inverse) {
                 int pair = i + m;
 
                 if (inverse == 0) {
-                    // tr = (real[pair] * c - imag[pair] * s) >> FIXED_SHIFT;
-                    // ti = (real[pair] * s + imag[pair] * c) >> FIXED_SHIFT;
+                    tr = (real[pair] * c - imag[pair] * s) >> FIXED_SHIFT;
+                    ti = (real[pair] * s + imag[pair] * c) >> FIXED_SHIFT;
                     
-                    hw_bload(real[pair], imag[pair]);
-                    hw_bfly(tr, c, s);
-                    hw_bget(ti);
+                    // hw_bload(real[pair], imag[pair]);
+                    // hw_bfly(tr, c, s);
+                    // hw_bget(ti);
                 } else {
-                    // tr = (real[pair] * c + imag[pair] * s) >> FIXED_SHIFT;
-                    // ti = (imag[pair] * c - real[pair] * s) >> FIXED_SHIFT;
+                    tr = (real[pair] * c + imag[pair] * s) >> FIXED_SHIFT;
+                    ti = (imag[pair] * c - real[pair] * s) >> FIXED_SHIFT;
                     
-                    hw_bload(real[pair], imag[pair]);
-                    hw_bfly(tr, c, -s);
-                    hw_bget(ti);
+                    // hw_bload(real[pair], imag[pair]);
+                    // hw_bfly(tr, c, -s);
+                    // hw_bget(ti);
                 }
                 // Writeback results
                 real[pair] = real[i] - tr;
