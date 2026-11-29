@@ -1,0 +1,2 @@
+picorv32_soc: axi_ram__GBM4, axi_ram__GBM5, axi_ram__GBM3, axi_ram__GBM6, axi_ram__GBM7, picorv32_soc__GC0, axi_ram__GBM9, axi_ram__GBM8, axi_ram__GBM1, axi_ram__GBM2, axi_ram__GBM10, muxpart__2104_axi_ram, 
+axi_ram: axi_ram__GBM4, axi_ram__GBM5, axi_ram__GBM3, axi_ram__GBM6, axi_ram__GBM7, axi_ram__GBM9, axi_ram__GBM8, axi_ram__GBM1, axi_ram__GBM2, axi_ram__GBM10, muxpart__2104_axi_ram, 
