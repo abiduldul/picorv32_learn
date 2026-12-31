@@ -19,6 +19,7 @@ proc get_verilog_files {dir} {
 }
 set all_verilog_files [get_verilog_files [file join $dir_origin $dir_rtl]]
 read_verilog $all_verilog_files
+read_verilog -sv [glob rtl/bidrv32/*.sv]
 
 # run synthesis
 read_xdc "$dir_origin/$dir_xdc/$filename_xdc"

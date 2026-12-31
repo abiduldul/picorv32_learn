@@ -118,7 +118,7 @@ module axi4_lite_gpio_wrapper #(
     assign write_done   = (s_BVALID && s_BREADY);
     assign read_done    = (s_RVALID && s_RREADY);
 
-    assign write_resp   = 2'b10;
+    assign write_resp   = OKAY;
     assign read_resp    = OKAY;
 
     gpio #(

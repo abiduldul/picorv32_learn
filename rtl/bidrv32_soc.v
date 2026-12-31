@@ -2,8 +2,7 @@ module bidrv32_soc (
     input  wire clk,
     input  wire rst_n,
     output wire trap,
-    input  [15:0]                   sw,
-    output  [15:0]                   LED
+    output wire LED
 );
     reg         clk_slow = 0;
     reg [26:0]  clk_divider = 0;
@@ -94,13 +93,13 @@ module bidrv32_soc (
 
     /* master */
     bidrv32_axi #(
-        .IROM_WORDS(),
-        .DMEM_WORDS(),
-        .INIT_FILE()
+        .IROM_WORDS(2048),
+        .DMEM_WORDS(1024),
+        .INIT_FILE("rtl/bidrv32test.hex")
     ) cpu (
         // .clk          (clk_slow),
         .clk            (clk),
-        .rstn           (!rst_n),
+        .rstn           (rst_n),
         .trap           (trap),
 
         .m_axi_awaddr   (m0_AWADDR),
@@ -153,7 +152,7 @@ module bidrv32_soc (
         .ADDR_WIDTH(32), .DATA_WIDTH(32)
     ) gpio (
         // .iCLK(clk_slow), .iRST(!rst_n),
-        .iCLK(clk), .iRST(!rst_n),
+        .iCLK(clk), .iRST(rst_n),
         
         /* write */
         .s_AWVALID(s2_AWVALID), .s_AWPROT(3'b0), .s_AWADDR(s2_AWADDR), .s_AWREADY(s2_AWREADY),
@@ -170,9 +169,9 @@ module bidrv32_soc (
     axi4_lite_interconnect_m1s3 #(
         .LOW_ADDR0(32'h0000_0000), .HIGH_ADDR0(32'h0000_FFFF),
         .LOW_ADDR1(32'h1000_0000), .HIGH_ADDR1(32'h1000_3FFF),
-        .LOW_ADDR2(32'h0002_0000), .HIGH_ADDR2(32'h0002_0000)
+        .LOW_ADDR2(32'h4000_0000), .HIGH_ADDR2(32'h4000_FFFF)
     ) bus (
-        .iCLK(clk), .iRST(!rst_n),
+        .iCLK(clk), .iRST(rst_n),
         
         /* master 0 signals */
         .m0_AWVALID(m0_AWVALID), .m0_AWADDR(m0_AWADDR), .m0_AWREADY(m0_AWREADY),

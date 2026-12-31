@@ -129,7 +129,7 @@
 .PHONY: sim clean wave ass build flash
 
 # default top module
-TOP         ?= picorv32_soc
+TOP         ?= bidrv32_soc
 
 # define tools #
 IVERILOG    = iverilog

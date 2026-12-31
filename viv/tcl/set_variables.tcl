@@ -8,8 +8,8 @@ set fpga_part "xc7z020clg400-1"
 # set fpga_part "xc7a100tcsg324"
 
 # set project
-set project_name "picorv32"
-set top_level "picorv32_soc"
+set project_name "bidrv32"
+set top_level "bidrv32_soc"
 set top_level_tb "tb_${top_level}.v"
 
 # set template directory
